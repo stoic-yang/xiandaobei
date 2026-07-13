@@ -1,0 +1,80 @@
+From aba69cf2a9bb8b698deb0e51098f358ddeff2f1a Mon Sep 17 00:00:00 2001
+From: bluemoon-o2 <2095774200@qq.com>
+Date: Mon, 13 Jul 2026 14:41:54 +0800
+Subject: [PATCH] perf(rocm): preload validated M4096 GEMM solutions
+
+Select faster rocBLAS algorithms for the five exact BF16 prefill shapes observed with the locked 4096-token batch limit. Keep online tuning and recording disabled.
+
+Assisted-by: OpenAI Codex
+---
+ vllm/platforms/rocm.py | 34 ++++++++++++++++++++++++++++++++--
+ 1 file changed, 32 insertions(+), 2 deletions(-)
+
+diff --git a/vllm/platforms/rocm.py b/vllm/platforms/rocm.py
+index 769f055..24ffd28 100644
+--- a/vllm/platforms/rocm.py
++++ b/vllm/platforms/rocm.py
+@@ -157,6 +157,11 @@ GemmTunableOp_BFloat16_TN,tn_16480_96_5120_ld_5120_5120_16480,Gemm_Rocblas_20844
+ GemmTunableOp_BFloat16_TN,tn_5120_96_17408_ld_17408_17408_5120,Gemm_Rocblas_20839,0.226560
+ GemmTunableOp_BFloat16_TN,tn_5120_96_6144_ld_6144_6144_5120,Gemm_Rocblas_20982,0.071840
+ GemmTunableOp_BFloat16_TN,tn_34816_96_5120_ld_5120_5120_34816,Gemm_Rocblas_20846,0.424960
++GemmTunableOp_BFloat16_TN,tn_14336_4096_5120_ld_5120_5120_14336,Gemm_Rocblas_20981,1.728960
++GemmTunableOp_BFloat16_TN,tn_16480_4096_5120_ld_5120_5120_16480,Gemm_Rocblas_20845,2.058720
++GemmTunableOp_BFloat16_TN,tn_5120_4096_6144_ld_6144_6144_5120,Gemm_Rocblas_20981,0.700960
++GemmTunableOp_BFloat16_TN,tn_5120_4096_17408_ld_17408_17408_5120,Gemm_Rocblas_20845,2.332575
++GemmTunableOp_BFloat16_TN,tn_34816_4096_5120_ld_5120_5120_34816,Gemm_Rocblas_20981,4.089747
+ """
+ _GFX936_TUNABLEOP_ROWS = {
+     (
+@@ -189,13 +194,38 @@ _GFX936_TUNABLEOP_ROWS = {
+         "tn_34816_96_5120_ld_5120_5120_34816",
+         "Gemm_Rocblas_20846",
+     ): 0.424960,
++    (
++        "GemmTunableOp_BFloat16_TN",
++        "tn_14336_4096_5120_ld_5120_5120_14336",
++        "Gemm_Rocblas_20981",
++    ): 1.728960,
++    (
++        "GemmTunableOp_BFloat16_TN",
++        "tn_16480_4096_5120_ld_5120_5120_16480",
++        "Gemm_Rocblas_20845",
++    ): 2.058720,
++    (
++        "GemmTunableOp_BFloat16_TN",
++        "tn_5120_4096_6144_ld_6144_6144_5120",
++        "Gemm_Rocblas_20981",
++    ): 0.700960,
++    (
++        "GemmTunableOp_BFloat16_TN",
++        "tn_5120_4096_17408_ld_17408_17408_5120",
++        "Gemm_Rocblas_20845",
++    ): 2.332575,
++    (
++        "GemmTunableOp_BFloat16_TN",
++        "tn_34816_4096_5120_ld_5120_5120_34816",
++        "Gemm_Rocblas_20981",
++    ): 4.089747,
+ }
+ 
+ 
+ def _configure_gfx936_tunableop_preset() -> None:
+     """Load a validated decode-GEMM selection for the competition DCU.
+ 
+-    The preset changes only the rocBLAS algorithms selected for six exact BF16
++    The preset changes only the rocBLAS algorithms selected for eleven exact BF16
+     GEMM shapes. Online tuning and recording stay disabled, so startup and
+     inference never benchmark kernels or grow a reusable tuning cache.
+     """
+@@ -262,7 +292,7 @@ def _configure_gfx936_tunableop_preset() -> None:
+ 
+         atexit.register(remove_result_file)
+         logger.info_once(
+-            "Loaded six validated gfx936 TunableOp GEMM presets "
++            "Loaded eleven validated gfx936 TunableOp GEMM presets "
+             "with online tuning and recording disabled."
+         )
+     except Exception as exc:
+-- 
+2.34.1
+
