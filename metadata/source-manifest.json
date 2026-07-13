@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "candidate": {
+    "repository": "gitcode.com/lexing-2026/2026pra-ohhu",
+    "branch": "codex-tunableop-stage10-m4096-20260713",
+    "commit": "aba69cf2a9bb8b698deb0e51098f358ddeff2f1a",
+    "parent": "afcebfb9170e01fae41dfafe3cde56b95d1e9ca7",
+    "tree": "2e1effbdd1b9764bb5ef321f8183d06d542832e0",
+    "parent_tree": "a98b6e52267b873b8387ed4795a4edf3b5d057d2",
+    "changed_file": "vllm/platforms/rocm.py",
+    "changed_file_sha256": "5e659b8e4955d06266b796192ae224349a6fdb9fca21f26e7d04e81b1cae012b",
+    "patch_id_stable": "97834221389ca6bdfaf28565c0e155e8b9cda9c1"
+  },
+  "patch": {
+    "path": "patches/0001-perf-rocm-preload-validated-m4096-gemm-solutions.patch",
+    "sha256": "63a5b7ef7763d0a4dbf5dddbaeac619041e17347c0715743c7580a75ab2c3338"
+  },
+  "excluded_regression": {
+    "commit": "06176a5a02e5d6f97f41d8d686aca4335f1fc178",
+    "mechanism": "Gemm_Rocblas_20854 for tn_5120_1_17408",
+    "official_score": 87.6288
+  },
+  "official_anchor": {
+    "score": 87.829,
+    "throughput": {
+      "4K-8K": 20.11,
+      "8K-16K": 18.24,
+      "16K-32K": 15.47
+    },
+    "accuracy_penalty": 0.0,
+    "sla_penalty": 0.0
+  },
+  "profile_evidence": {
+    "claim_class": "instrumented_only_not_throughput",
+    "trace_sha256": "f182639d720f4e874aff8b1a50f5c4166670f0245294e55e6a7ee77c1c31fc6e",
+    "profile_map_sha256": "21b249e27bf1f19f0a61739111108f95f105a2c7b19bca3479ef91c6b2e2e38f",
+    "classification_gate_sha256": "059acdbc3b2bb6045e034a0c103e30338361327248c338424d56b442f9ad249f"
+  },
+  "validation": {
+    "csv_row_count": 11,
+    "mapping_row_count": 11,
+    "csv_mapping_exact": true,
+    "ast_parse": "pass",
+    "diff_check": "pass",
+    "same_container_ab": "pending",
+    "official_result_for_candidate": "pending"
+  }
+}
